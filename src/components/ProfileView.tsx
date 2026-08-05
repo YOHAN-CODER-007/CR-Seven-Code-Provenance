@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { User } from '../types';
-import { Mail, Phone, MapPin, Building, Calendar, Edit3, Github, Linkedin, ShieldCheck, Sparkles, Check, X, Tag } from 'lucide-react';
+import { Mail, Phone, MapPin, Building, Calendar, Edit3, Github, Linkedin, ShieldCheck, Sparkles, Check, X } from 'lucide-react';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 
 // Country code mapping for display purposes
@@ -17,7 +17,6 @@ const countryCodeMap: Record<string, string> = {
   AU: '61',
   BR: '55',
   CA: '1',
-  // Add more as needed
 };
 
 function getCountryCodeNumber(code: string): string {
@@ -61,6 +60,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUpdateProfile 
     e.preventDefault();
     setSaving(true);
 
+    let updatedPhone = formData.phone;
+
     // Validate phone number if provided
     if (formData.phone.trim()) {
       try {
@@ -71,7 +72,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUpdateProfile 
           return;
         }
         // Format the phone number in E.164 format for storage
-        setFormData({ ...formData, phone: phoneNumber.number });
+        updatedPhone = phoneNumber.number;
       } catch (error) {
         showToast('Please enter a valid phone number', 'error');
         setSaving(false);
@@ -79,9 +80,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUpdateProfile 
       }
     }
 
-    const success = await onUpdateProfile(formData);
+    const payload = {
+      ...formData,
+      phone: updatedPhone
+    };
+
+    const success = await onUpdateProfile(payload);
     setSaving(false);
     if (success) {
+      setFormData(payload);
       setIsEditing(false);
       showToast('Profile saved successfully!', 'success');
     } else {
@@ -184,7 +191,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUpdateProfile 
                     onChange={(e) => setFormData({ ...formData, countryCode: e.target.value })}
                     className="p-2 bg-slate-50 border border-slate-300 rounded-l-lg text-sm"
                   >
-                    {/* Common country codes - in a real app, you'd want a complete list */}
                     <option value="US">USA (+1)</option>
                     <option value="GB">UK (+44)</option>
                     <option value="FR">France (+33)</option>
@@ -377,7 +383,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUpdateProfile 
                 </p>
               </div>
 
-              {/* Data Grid matching original prompt structure */}
+              {/* Data Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-100 space-y-1">
                   <div className="flex items-center gap-2 text-xs text-slate-400 font-medium">
@@ -471,7 +477,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUpdateProfile 
         </div>
       </div>
 
-      {/* Local toast notification (this view's own save/validation feedback) */}
+      {/* Local Toast Notification */}
       {toast && (
         <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 animate-slideUp">
           {toast.type === 'success' ? (

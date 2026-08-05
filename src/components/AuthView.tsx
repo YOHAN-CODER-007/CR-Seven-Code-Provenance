@@ -51,30 +51,14 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthSuccess }) => {
     }
   };
 
-const handleRegister = async (e: React.FormEvent) => {
-  e.preventDefault();
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-  if (!regData.username || !regData.email || !regData.password) {
-    setErrorMsg('Username, Email and Password are required.');
-    return;
-  }
-
-  setErrorMsg(null);
-  setLoading(true);
-
-  try {
-    const res = await api.register(regData);
-    if (res.success && res.user) {
-      onAuthSuccess(res.user);
-    } else {
-      setErrorMsg(res.message || 'Registration failed.');
+    if (!regData.username || !regData.email || !regData.password) {
+      setErrorMsg('Username, Email and Password are required.');
+      return;
     }
-  } catch (err: any) {
-    setErrorMsg('Error creating account. Please check your network connection.');
-  } finally {
-    setLoading(false);
-  }
-};
+
     setErrorMsg(null);
     setLoading(true);
 
@@ -86,7 +70,7 @@ const handleRegister = async (e: React.FormEvent) => {
         setErrorMsg(res.message || 'Registration failed.');
       }
     } catch (err: any) {
-      setErrorMsg('Error creating account. Please try again.');
+      setErrorMsg('Error creating account. Please check your network connection.');
     } finally {
       setLoading(false);
     }
