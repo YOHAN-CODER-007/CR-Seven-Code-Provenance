@@ -3,6 +3,7 @@ export interface User {
   username: string;
   email: string;
   phone: string;
+  countryCode: string;
   gender: string;
   dob: string;
   city: string;

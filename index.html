@@ -11,6 +11,17 @@
   <body class="bg-slate-50 text-slate-800 antialiased selection:bg-purple-500 selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Initialize dark mode based on localStorage or system preference
+      (function() {
+        const savedDarkMode = localStorage.getItem('dark-mode');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+        if (savedDarkMode === 'enabled' || (!savedDarkMode && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
   </body>
 </html>
 

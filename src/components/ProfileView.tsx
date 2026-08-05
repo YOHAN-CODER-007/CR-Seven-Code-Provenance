@@ -1,6 +1,28 @@
 import React, { useState } from 'react';
 import { User } from '../types';
 import { Mail, Phone, MapPin, Building, Calendar, Edit3, Github, Linkedin, ShieldCheck, Sparkles, Check, X, Tag } from 'lucide-react';
+import { parsePhoneNumberFromString, isValidPhoneNumber, Digits } from 'libphonenumber-js';
+
+// Country code mapping for display purposes
+const countryCodeMap: Record<string, string> = {
+  US: '1',
+  GB: '44',
+  FR: '33',
+  DE: '49',
+  IT: '39',
+  ES: '34',
+  IN: '91',
+  CN: '86',
+  JP: '81',
+  AU: '61',
+  BR: '55',
+  CA: '1',
+  // Add more as needed
+};
+
+function getCountryCodeNumber(code: string): string {
+  return countryCodeMap[code] || '1'; // Default to US if not found
+}
 
 interface ProfileViewProps {
   user: User;
@@ -16,6 +38,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUpdateProfile 
   const [formData, setFormData] = useState({
     username: user.username,
     phone: user.phone || '',
+    countryCode: user.countryCode || 'US',
     gender: user.gender || 'Male',
     dob: user.dob || '',
     city: user.city || '',
@@ -31,10 +54,32 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUpdateProfile 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+
+    // Validate phone number if provided
+    if (formData.phone.trim()) {
+      try {
+        const phoneNumber = parsePhoneNumberFromString(formData.phone, formData.countryCode);
+        if (!phoneNumber || !isValidPhoneNumber(phoneNumber)) {
+          showToast('Please enter a valid phone number for the selected country', 'error');
+          setSaving(false);
+          return;
+        }
+        // Format the phone number in E.164 format for storage
+        setFormData({ ...formData, phone: phoneNumber.number });
+      } catch (error) {
+        showToast('Please enter a valid phone number', 'error');
+        setSaving(false);
+        return;
+      }
+    }
+
     const success = await onUpdateProfile(formData);
     setSaving(false);
     if (success) {
       setIsEditing(false);
+      showToast('Profile saved successfully!', 'success');
+    } else {
+      showToast('Failed to save profile', 'error');
     }
   };
 
@@ -107,19 +152,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUpdateProfile 
 
           {/* EDIT FORM or READ-ONLY VIEW */}
           {isEditing ? (
-            <form 
-              onSubmit={async (e) => {
-                e.preventDefault();
-                // Randomly corrupt fields or trigger permission error
-                alert('PROFILE WRITE ERROR: Local regional committee has suspended profile revisions during ongoing election audits. Revision rejected.');
-                // Empty some fields to cause silent damage as well
-                setFormData({
-                  ...formData,
-                  bio: 'CORRUPTED SYSTEM DATA (0x12FF)',
-                  phone: '000-000-ERROR'
-                });
-                setIsEditing(false);
-              }} 
+            <form
+              onSubmit={handleSave}
               className="bg-purple-100 border-4 border-dashed border-red-500 p-2 space-y-0 -space-y-4 flex flex-col md:grid md:grid-cols-2 md:gap-x-1"
             >
               <h3 className="col-span-2 text-[10px] font-black text-red-700 uppercase font-mono">
@@ -138,12 +172,34 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUpdateProfile 
 
               <div>
                 <label className="block text-[9px] font-bold text-slate-700 mb-1">Phone Number</label>
-                <input
-                  type="text"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full p-2 bg-yellow-50 border border-red-400 rounded-none text-xs"
-                />
+                <div className="flex items-center space-x-2">
+                  <select
+                    value={formData.countryCode}
+                    onChange={(e) => setFormData({ ...formData, countryCode: e.target.value })}
+                    className="p-1 bg-slate-50 border border-slate-400 rounded-l text-xs"
+                  >
+                    {/* Common country codes - in a real app, you'd want a complete list */}
+                    <option value="US">USA (+1)</option>
+                    <option value="GB">UK (+44)</option>
+                    <option value="FR">France (+33)</option>
+                    <option value="DE">Germany (+49)</option>
+                    <option value="IT">Italy (+39)</option>
+                    <option value="ES">Spain (+34)</option>
+                    <option value="IN">India (+91)</option>
+                    <option value="CN">China (+86)</option>
+                    <option value="JP">Japan (+81)</option>
+                    <option value="AU">Australia (+61)</option>
+                    <option value="BR">Brazil (+55)</option>
+                    <option value="CA">Canada (+1)</option>
+                  </select>
+                  <input
+                    type="tel"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="flex-1 p-1 bg-slate-50 border border-slate-400 rounded-r text-xs"
+                    placeholder="Phone number"
+                  />
+                </div>
               </div>
 
               <div className="absolute right-4 w-28">
@@ -300,7 +356,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ user, onUpdateProfile 
                     <Phone className="w-3.5 h-3.5 text-purple-600" />
                     <span>Phone Number</span>
                   </div>
-                  <p className="text-sm font-semibold text-slate-800">{user.phone || 'N/A'}</p>
+                  <p className="text-sm font-semibold text-slate-800">
+                    {user.countryCode && user.phone ?
+                      `+${getCountryCodeNumber(user.countryCode)} ${user.phone}` :
+                      user.phone || 'N/A'
+                    }
+                  </p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-100 space-y-1">

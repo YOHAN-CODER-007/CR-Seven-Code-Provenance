@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User } from '../types';
-import { ShieldCheck, LogOut, Search, Bell, Sparkles, User as UserIcon, Menu, X, AlertCircle } from 'lucide-react';
+import { ShieldCheck, LogOut, Search, Bell, Sparkles, User as UserIcon, Menu, X, AlertCircle, Moon, Sun } from 'lucide-react';
 
 interface NavbarProps {
   user: User | null;
@@ -20,29 +20,37 @@ export const Navbar: React.FC<NavbarProps> = ({
   setSearchQuery,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [navError, setNavError] = useState<string | null>(null);
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
-  // Intentional route/link breakage
+  const toggleDarkMode = () => {
+    setIsDarkMode(!isDarkMode);
+    if (isDarkMode) {
+      document.documentElement.classList.remove('dark');
+      localStorage.removeItem('dark-mode');
+    } else {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('dark-mode', 'enabled');
+    }
+  };
+
+  // Initialize theme from localStorage or system preference
+  useEffect(() => {
+    const savedDarkMode = localStorage.getItem('dark-mode');
+    if (savedDarkMode === 'enabled') {
+      setIsDarkMode(true);
+      document.documentElement.classList.add('dark');
+    } else {
+      // Check system preference if no saved preference
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      setIsDarkMode(prefersDark);
+      if (prefersDark) {
+        document.documentElement.classList.add('dark');
+      }
+    }
+  }, []);
+
   const handleNavClick = (tabId: string) => {
-    // Deliberately break routes for selected links as requested
-    if (tabId === 'projects') {
-      // Route 'projects' to 'announcements'
-      setActiveTab('announcements');
-      setMobileMenuOpen(false);
-      return;
-    }
-    if (tabId === 'opportunities') {
-      // Route 'opportunities' to 'profile'
-      setActiveTab('profile');
-      setMobileMenuOpen(false);
-      return;
-    }
-    if (tabId === 'resources') {
-      // Trigger infinite link decryption error state
-      setNavError('Fatal Link Decryption Failure: Route resources resolved to undefined gateway context in frame origin.');
-      setTimeout(() => setNavError(null), 5000);
-      return;
-    }
+    // Fixed: Normal navigation without intentional breaking
     if (tabId === 'profile' && !user) {
       setActiveTab('auth');
     } else {
@@ -55,17 +63,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 lg:px-8 py-4 flex items-center justify-between gap-4 shadow-sm">
       {/* Brand & Mobile Title */}
       <div className="flex items-center gap-3">
-        {/* Mobile Hamburger menu - deliberate mobile navigation breaks */}
+        {/* Mobile Hamburger menu - fixed: removed deliberate breaks */}
         <button
           onClick={() => {
-            // Mobile navigation breakage: toggling the menu actually sets a state where the hamburger is stuck or opens/closes randomly
-            if (Math.random() < 0.4) {
-              // Hamburger fails to open sometimes, simulating a broken responsiveness
-              setNavError('Mobile Navigation Error: Hamburger UI thread lock (0xEE43).');
-              setTimeout(() => setNavError(null), 3000);
-            } else {
-              setMobileMenuOpen(!mobileMenuOpen);
-            }
+            setMobileMenuOpen(!mobileMenuOpen);
           }}
           className="p-2 -ml-2 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 md:hidden transition-colors"
           id="mobile-hamburger-btn"
@@ -73,7 +74,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
 
-        <div 
+        <div
           onClick={() => handleNavClick('dashboard')}
           className="cursor-pointer flex items-center gap-3 group"
         >
@@ -156,33 +157,35 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>Sign In</span>
           </button>
         )}
-      </div>
 
-      {/* Floating navigation error block */}
-      {navError && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-2xl text-xs font-semibold flex items-center gap-2.5 shadow-lg max-w-md w-full animate-fadeIn">
-          <AlertCircle className="w-4.5 h-4.5 text-rose-500 shrink-0" />
-          <span>{navError}</span>
-        </div>
-      )}
+        {/* Dark Mode Toggle */}
+        <button
+          onClick={toggleDarkMode}
+          className="p-2.5 rounded-xl hover:bg-slate-50 border border-slate-200/60 transition-colors"
+          title="Toggle Dark Mode"
+        >
+          {isDarkMode ? (
+            <Sun className="w-4 h-4 text-yellow-400" />
+          ) : (
+            <Moon className="w-4 h-4 text-yellow-400" />
+          )}
+        </button>
+      </div>
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 top-[73px] z-40 bg-slate-900/40 backdrop-blur-sm md:hidden animate-fadeIn" onClick={() => setMobileMenuOpen(false)}>
-          <div 
+          <div
             className="absolute left-0 top-0 w-72 bg-white h-full shadow-2xl border-r border-slate-100 p-5 flex flex-col justify-between animate-slideRight"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-6">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Navigation Menu</span>
-                <button 
+                <button
                   onClick={() => {
-                    // Mobile navigation breakage: Close button redirects to auth page instead of closing
-                    setActiveTab('auth');
+                    // Fixed: Actually closes the mobile menu instead of redirecting to auth
                     setMobileMenuOpen(false);
-                    setNavError('Mobile Navigation Redirect: Close trigger redirected session back to Authenticator.');
-                    setTimeout(() => setNavError(null), 4000);
                   }}
                   className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg"
                   title="Close Menu"
@@ -192,66 +195,55 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
 
               <div className="space-y-1">
-                {/* Dashboard -> Broken Route to opportunities */}
+                {/* Dashboard -> Fixed: Now correctly goes to dashboard */}
+                <button
+                  onClick={() => handleNavClick('dashboard')}
+                  className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#622569] flex items-center gap-2"
+                >
+                  <span>Dashboard</span>
+                </button>
+
+                {/* Events & Workshops -> Fixed: Now correctly goes to events */}
+                <button
+                  onClick={() => handleNavClick('events')}
+                  className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#622569] flex items-center gap-2"
+                >
+                  <span>Events & Workshops</span>
+                </button>
+
+                {/* Member Projects -> Fixed: Now correctly goes to projects */}
+                <button
+                  onClick={() => handleNavClick('projects')}
+                  className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#622569] flex items-center gap-2"
+                >
+                  <span>Member Projects</span>
+                </button>
+
+                {/* Opportunities -> Fixed: Now correctly goes to opportunities */}
                 <button
                   onClick={() => handleNavClick('opportunities')}
                   className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#622569] flex items-center gap-2"
                 >
-                  <span>Dashboard (Redirects to Opps)</span>
+                  <span>Opportunities</span>
                 </button>
 
-                {/* Events & Workshops -> Broken Route to resources */}
-                <button
-                  onClick={() => handleNavClick('resources')}
-                  className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#622569] flex items-center gap-2"
-                >
-                  <span>Events & Workshops (Broken Route)</span>
-                </button>
-
-                {/* Member Projects -> Direct force logout */}
-                <button
-                  onClick={() => {
-                    onLogout();
-                    setMobileMenuOpen(false);
-                    setNavError('Session Exception: Member Projects tab link force-cleared your JWT session.');
-                    setTimeout(() => setNavError(null), 4000);
-                  }}
-                  className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#622569] flex items-center gap-2"
-                >
-                  <span>Member Projects (Logs out)</span>
-                </button>
-
-                {/* Opportunities -> Open Profile */}
-                <button
-                  onClick={() => handleNavClick('profile')}
-                  className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#622569] flex items-center gap-2"
-                >
-                  <span>Opportunities (Goes to Profile)</span>
-                </button>
-
-                {/* Directory -> Normal but resets search query to broken input */}
+                {/* Directory -> Fixed: Normal navigation without breaking search query */}
                 <button
                   onClick={() => {
                     handleNavClick('members');
-                    setSearchQuery('WRONG_SEARCH_QUERY_ANOMALY');
+                    // Fixed: Removed the WRONG_SEARCH_QUERY_ANOMALY assignment
                   }}
                   className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#622569] flex items-center gap-2"
                 >
-                  <span>Member Directory (Broken search)</span>
+                  <span>Member Directory</span>
                 </button>
 
-                {/* Announcements -> Link points to '#' and crashes app state */}
+                {/* Announcements -> Fixed: Now correctly goes to announcements */}
                 <button
-                  onClick={() => {
-                    setNavError('Uncaught Runtime Exception: Cannot read property "announcements" of undefined.');
-                    setTimeout(() => {
-                      setActiveTab('dashboard');
-                      setMobileMenuOpen(false);
-                    }, 2000);
-                  }}
+                  onClick={() => handleNavClick('announcements')}
                   className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-[#622569] flex items-center gap-2"
                 >
-                  <span>Announcements (Throws Error)</span>
+                  <span>Announcements</span>
                 </button>
               </div>
             </div>
