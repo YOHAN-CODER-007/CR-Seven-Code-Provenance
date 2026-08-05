@@ -22,6 +22,7 @@ const INITIAL_DATA: DatabaseSchema = {
       email: 'venkatns2008@gmail.com',
       passwordHash: 'password123',
       phone: '+91 98765 43210',
+      countryCode: 'IN',
       gender: 'Male',
       dob: '2004-05-15',
       city: 'Chennai',
@@ -42,6 +43,7 @@ const INITIAL_DATA: DatabaseSchema = {
       email: 'sarah.chen@iet.org',
       passwordHash: 'password123',
       phone: '+91 91234 56789',
+      countryCode: 'IN',
       gender: 'Female',
       dob: '2003-09-21',
       city: 'Bangalore',
@@ -525,4 +527,3 @@ export function saveDb(data: DatabaseSchema): void {
     console.error('Failed to save db.json', err);
   }
 }
-

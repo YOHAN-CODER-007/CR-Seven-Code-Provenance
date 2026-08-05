@@ -102,11 +102,13 @@ export default function App() {
       if (res.success && res.event) {
         setEvents(events.map(e => e.id === eventId ? res.event! : e));
         showToast('Registration successful!', 'success');
+        showToast('Registration successful! See you at the event.', 'success');
       } else {
         showToast(res.message || 'Action failed', 'error');
       }
     } catch {
       showToast('Error communicating with backend server', 'error');
+      showToast('Error communicating with backend server. Please try again.', 'error');
     }
   };
 
@@ -126,6 +128,10 @@ export default function App() {
       }
     } catch {
       showToast('Error updating project star.', 'error');
+        showToast('Project starred!', 'success');
+      }
+    } catch {
+      showToast('Error liking project. Please try again.', 'error');
     }
   };
 
@@ -143,6 +149,11 @@ export default function App() {
       }
     } catch {
       showToast('Error submitting project.', 'error');
+        showToast(res.message || 'Submission failed', 'error');
+        return false;
+      }
+    } catch {
+      showToast('Error submitting project. Please try again.', 'error');
       return false;
     }
   };
@@ -154,6 +165,7 @@ export default function App() {
       if (res.success && res.event) {
         setEvents([res.event, ...events]);
         showToast('Event created successfully!', 'success');
+        showToast('Event hosted successfully!', 'success');
         return true;
       } else {
         showToast(res.message || 'Failed to create event', 'error');
@@ -161,6 +173,7 @@ export default function App() {
       }
     } catch {
       showToast('Server error creating event.', 'error');
+      showToast('Server error creating event. Please try again.', 'error');
       return false;
     }
   };
@@ -179,6 +192,7 @@ export default function App() {
       }
     } catch {
       showToast('Server error posting opportunity.', 'error');
+      showToast('Server error posting opportunity. Please try again.', 'error');
       return false;
     }
   };
@@ -197,6 +211,7 @@ export default function App() {
       }
     } catch {
       showToast('Server error sharing resource.', 'error');
+      showToast('Server error sharing resource. Please try again.', 'error');
       return false;
     }
   };
@@ -208,6 +223,7 @@ export default function App() {
       if (res.success && res.user) {
         setCurrentUser(res.user);
         showToast('Profile saved successfully!', 'success');
+        showToast('Profile updated successfully!', 'success');
         loadAppData();
         return true;
       } else {
@@ -216,6 +232,7 @@ export default function App() {
       }
     } catch {
       showToast('Error updating profile.', 'error');
+      showToast('Error updating profile. Please try again.', 'error');
       return false;
     }
   };
@@ -231,7 +248,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col text-slate-900 font-sans overflow-x-hidden">
-      
+
       {/* Navbar */}
       <Navbar
         user={currentUser}

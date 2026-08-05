@@ -26,3 +26,167 @@
 .animate-slideUp {
   animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* Dark mode styles */
+.dark {
+  --background: #0f172a;
+  --foreground: #f8fafc;
+  --card-bg: #1e293b;
+  --card-border: #334155;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --border-color: #334155;
+  --hover-bg: #334155;
+  --accent-color: #818cf8;
+  --accent-hover: #6366f1;
+}
+
+/* Apply dark mode colors */
+.dark .bg-slate-50 {
+  background-color: #1e293b !important;
+}
+
+.dark .bg-white {
+  background-color: #1e293b !important;
+}
+
+.dark .bg-white\/95 {
+  background-color: rgba(30, 41, 59, 0.95) !important;
+}
+
+.dark .bg-slate-900\/40 {
+  background-color: rgba(15, 23, 42, 0.4) !important;
+}
+
+.dark .bg-slate-50\/80 {
+  background-color: rgba(30, 41, 59, 0.8) !important;
+}
+
+.dark .bg-slate-50\/100 {
+  background-color: rgba(30, 41, 59, 1.0) !important;
+}
+
+.dark .bg-white\/10 {
+  background-color: rgba(30, 41, 59, 0.1) !important;
+}
+
+.dark .bg-white\/20 {
+  background-color: rgba(30, 41, 59, 0.2) !important;
+}
+
+.dark .border-slate-200\/80 {
+  border-color: rgba(30, 41, 59, 0.8) !important;
+}
+
+.dark .border-slate-100 {
+  border-color: #334155 !important;
+}
+
+.dark .border-slate-200\/60 {
+  border-color: rgba(30, 41, 59, 0.6) !important;
+}
+
+.dark .border-slate-200 {
+  border-color: #334155 !important;
+}
+
+.dark .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+.dark .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+.dark .text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+.dark .text-slate-500 {
+  color: #64748b !important;
+}
+
+.dark .text-slate-400 {
+  color: #475569 !important;
+}
+
+.dark .text-slate-300 {
+  color: #334155 !important;
+}
+
+.dark .text-slate-200 {
+  color: #1e293b !important;
+}
+
+.dark .text-slate-100 {
+  color: #0f172a !important;
+}
+
+.dark .bg-gradient-to-br {
+  background: linear-gradient(to bottom right, #1e293b, #334155) !important;
+}
+
+/* Input and form elements in dark mode */
+.dark .bg-slate-50 {
+  background-color: #1e293b !important;
+}
+
+.dark .bg-red-50 {
+  background-color: #450a0a !important;
+}
+
+.dark .bg-amber-50 {
+  background-color: #451a03 !important;
+}
+
+.dark .bg-yellow-50 {
+  background-color: #452903 !important;
+}
+
+.dark .bg-purple-50 {
+  background-color: #2e0a3a !important;
+}
+
+.dark .bg-blue-50 {
+  background-color: #0a1a3a !important;
+}
+
+.dark .bg-green-50 {
+  background-color: #0a3a1a !important;
+}
+
+.dark .border-red-400 {
+  border-color: #dc2626 !important;
+}
+
+.dark .border-amber-400 {
+  border-color: #d97706 !important;
+}
+
+.dark .border-yellow-400 {
+  border-color: #b45309 !important;
+}
+
+.dark .border-purple-400 {
+  border-color: #7e3af2 !important;
+}
+
+.dark .border-blue-400 {
+  border-color: #2563eb !important;
+}
+
+.dark .border-green-400 {
+  border-color: #16a34a !important;
+}
+
+.dark .border-slate-400 {
+  border-color: #475569 !important;
+}
+
+.dark .placeholder-slate-400::placeholder {
+  color: #64748b !important;
+}

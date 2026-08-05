@@ -75,6 +75,23 @@ const handleRegister = async (e: React.FormEvent) => {
     setLoading(false);
   }
 };
+    setErrorMsg(null);
+    setLoading(true);
+
+    try {
+      const res = await api.register(regData);
+      if (res.success && res.user) {
+        onAuthSuccess(res.user);
+      } else {
+        setErrorMsg(res.message || 'Registration failed.');
+      }
+    } catch (err: any) {
+      setErrorMsg('Error creating account. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Demo account quick login
   const handleQuickDemoLogin = async (email: string) => {
     setLoading(true);
@@ -96,7 +113,7 @@ const handleRegister = async (e: React.FormEvent) => {
   return (
     <div className="min-h-[calc(100vh-65px)] bg-gradient-to-br from-[#622569] via-[#4a1b50] to-[#2b0f30] py-12 px-4 flex items-center justify-center">
       <div className="w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20">
-        
+
         {/* Auth Header */}
         <div className="bg-gradient-to-r from-[#622569] to-[#9b51e0] p-8 text-white text-center relative overflow-hidden">
           <div className="absolute -right-8 -bottom-8 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none" />

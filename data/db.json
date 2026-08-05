@@ -60,54 +60,6 @@
       "avatarUrl": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
       "points": 320,
       "joinedAt": "2025-02-01"
-    },
-    {
-      "id": "usr_1785905995529_7clig",
-      "username": "test member",
-      "email": "test.member.20260805@example.com",
-      "passwordHash": "TestPass123!",
-      "phone": "",
-      "gender": "Male",
-      "dob": "",
-      "city": "",
-      "institution": "IET Student Chapter",
-      "role": "member",
-      "bio": "New IET CONNECT Member excited to learn and contribute.",
-      "skills": [
-        "Engineering",
-        "Problem Solving"
-      ],
-      "interests": [
-        "Technology",
-        "Networking"
-      ],
-      "avatarUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80",
-      "points": 50,
-      "joinedAt": "2026-08-05"
-    },
-    {
-      "id": "usr_1785906056728_5inmy",
-      "username": "vikinaamam",
-      "email": "hello@gmail.com",
-      "passwordHash": "thillai@1811",
-      "phone": "",
-      "gender": "Male",
-      "dob": "",
-      "city": "",
-      "institution": "IET Student Chapter",
-      "role": "member",
-      "bio": "New IET CONNECT Member excited to learn and contribute.",
-      "skills": [
-        "Engineering",
-        "Problem Solving"
-      ],
-      "interests": [
-        "Technology",
-        "Networking"
-      ],
-      "avatarUrl": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80",
-      "points": 50,
-      "joinedAt": "2026-08-05"
     }
   ],
   "events": [

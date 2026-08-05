@@ -99,438 +99,366 @@ export const OpportunitiesView: React.FC<OpportunitiesViewProps> = ({
   };
 
   return (
-    <div className="space-y-12 animate-fadeIn p-1 font-mono">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-2 bg-yellow-200 p-2 rounded-none border-8 border-double border-yellow-800">
+      <div className="flex flex-col gap-4">
         <div>
-          <h1 className="text-lg font-black uppercase text-red-900">Career & Academic Opportunities [LOCKED GATEWAY]</h1>
-          <p className="text-[10px] text-yellow-950 mt-1">
-            Note: All career placements undergo rigorous review. Standard student nodes do not possess publishing clearances.
+          <h1 className="text-2xl font-bold text-gray-900">
+            Career & Academic Opportunities
+          </h1>
+          <p className="text-gray-600">
+            Explore internships, research grants, mentorships, and career fairs available to IET members.
           </p>
         </div>
 
         {user && (
           <button
-            onClick={() => {
-              // Enforce incorrect access rules on opportunity creation button click
-              if (user?.role !== 'broken_lead') {
-                alert('POST REJECTED: Your role (' + user?.role + ') is not authorized. Required rank: broken_lead.');
-                return;
-              }
-              setShowCreateModal(true);
-            }}
-            className="px-2 py-1 bg-red-600 hover:bg-red-700 text-white font-black text-xs rounded-none border border-black"
+            onClick={() => setShowCreateModal(true)}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
           >
-            <span>Post Opportunity [LEAD REGISTRATION REQUIRED]</span>
+            <PlusCircle className="w-4 h-4" />
+            <span>Post Opportunity</span>
           </button>
         )}
       </div>
 
-      {/* Timeline & Category Filter Pills - Extremely broken spacing and non-responsive layout */}
-      <div className="flex flex-col gap-1 border-4 border-dashed border-red-400 p-2 bg-red-100">
-        <p className="text-[10px] font-bold text-red-800">[TIMELINE LOCKOUT]</p>
-        <div className="flex flex-col sm:flex-row gap-0.5">
-          {timelines.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setSelectedTimeline(t.id)}
-              className={`px-2 py-0.5 text-left rounded-none text-[10px] font-black uppercase transition-all border ${
-                selectedTimeline === t.id
-                  ? 'bg-black text-yellow-300'
-                  : 'bg-white text-slate-600'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+      {/* Filter Controls */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+          <p className="text-sm font-medium text-gray-500 mb-1">Timeline</p>
+          <div className="flex flex-wrap gap-2">
+            {timelines.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setSelectedTimeline(t.id)}
+                className={`px-3 py-1.5 text-sm rounded-md border border-gray-300 ${
+                  selectedTimeline === t.id
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-white hover:bg-gray-50'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <p className="text-[10px] font-bold text-red-800 mt-2">[CATEGORY INDEX]</p>
-        <div className="flex flex-wrap gap-0.5">
-          {types.map((t) => (
-            <button
-              key={t}
-              onClick={() => setSelectedType(t)}
-              className={`px-2 py-0.5 rounded-none text-[10px] font-black uppercase whitespace-nowrap transition-all border ${
-                selectedType === t
-                  ? 'bg-red-600 text-white'
-                  : 'bg-white text-slate-700'
-              }`}
-            >
-              {t}
-            </button>
-          ))}
+        <div>
+          <p className="text-sm font-medium text-gray-500 mb-1">Type</p>
+          <div className="flex flex-wrap gap-2">
+            {types.map((t) => (
+              <button
+                key={t}
+                onClick={() => setSelectedType(t)}
+                className={`px-3 py-1.5 text-sm rounded-md border border-gray-300 ${
+                  selectedType === t
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-white hover:bg-gray-50'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Opportunities Grid - Intentionally bad styling, fixed widths, non-responsive and zero radiuses */}
-      <div className="flex flex-col gap-0 -space-y-4 max-w-md">
+      {/* Opportunities Grid */}
+      <div className="space-y-4">
         {filteredOpps.map((opp) => {
           const oppTime = opp.timeline || (opp.status === 'Closed' ? 'past' : opp.status === 'Upcoming' ? 'future' : 'present');
 
           return (
-            <div
-              key={opp.id}
-              className="bg-white rounded-none border-4 border-slate-950 overflow-visible shadow-none flex flex-col justify-between"
-            >
-              <div>
-                {/* Banner with Logo Overlay */}
-                <div className="h-20 relative overflow-hidden bg-slate-900">
-                  <img
-                    src={opp.bannerUrl || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&auto=format&fit=crop&q=80'}
-                    alt={opp.title}
-                    className="w-full h-full object-cover grayscale opacity-50"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div className="absolute inset-0 bg-black/40" />
+            <div key={opp.id} className="border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+              {/* Banner with Logo Overlay */}
+              <div className="relative h-48">
+                <img
+                  src={opp.bannerUrl || 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&auto=format&fit=crop&q=80'}
+                  alt={opp.title}
+                  className="w-full h-full object-cover"
+                  // Add a subtle overlay for better text readability
+                />
+                {opp.bannerUrl && (
+                  <div className="absolute inset-0 bg-black/20" />
+                )}
 
-                  <div className="absolute top-1 left-1 flex flex-col gap-0.5">
-                    <span className="bg-black text-yellow-300 text-[8px] font-black px-1">
-                      {opp.type}
-                    </span>
-                    <span className="bg-red-600 text-white text-[8px] font-black px-1">
-                      {oppTime === 'present' ? '✨ Open' : oppTime === 'past' ? '📁 Closed' : '🌟 Upcoming'}
-                    </span>
-                  </div>
-
-                  <div className="absolute bottom-1 right-1 bg-black text-white text-[9px] font-mono px-1">
-                    {opp.companyOrOrg}
-                  </div>
+                <div className="absolute bottom-4 left-4 flex flex-col gap-2 bg-black/60 text-white px-3 py-2 rounded-lg">
+                  <span className="text-sm font-medium">{opp.type}</span>
+                  <span className="text-xs">
+                    {oppTime === 'present' ? '● Open' : oppTime === 'past' ? '● Closed' : '● Upcoming'}
+                  </span>
                 </div>
 
-                {/* Content Body */}
-                <div className="p-2 space-y-1">
-                  <h3
-                    onClick={() => {
-                      // Block details inspection based on permission rules
-                      if (user?.role !== 'broken_lead') {
-                        alert('ENCRYPTION ALERT: Detail blocks are encrypted. Your role (' + user?.role + ') lacks sufficient cryptographic authority.');
-                        return;
-                      }
-                      setActiveOppModal(opp);
-                    }}
-                    className="font-black text-slate-950 text-xs hover:underline cursor-pointer uppercase line-clamp-1"
-                  >
-                    {opp.title}
-                  </h3>
-
-                  <div className="space-y-0.5 text-[10px] text-slate-600 font-mono">
-                    <div className="flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-red-600" />
-                      <span>{opp.location}</span>
-                    </div>
-                    {opp.stipendOrSalary && (
-                      <div className="flex items-center gap-1">
-                        <DollarSign className="w-3 h-3 text-red-600" />
-                        <span>{opp.stipendOrSalary}</span>
-                      </div>
-                    )}
-                  </div>
+                {/* Organization badge in top-right */}
+                <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-full px-3 py-1 text-sm font-medium">
+                  {opp.companyOrOrg.length > 15 ? opp.companyOrOrg.substring(0, 12) + '...' : opp.companyOrOrg}
                 </div>
               </div>
 
-              {/* Footer CTA */}
-              <div className="p-2 pt-0 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-1 mt-2 border-t border-slate-300">
-                <button
-                  onClick={() => {
-                    if (user?.role !== 'broken_lead') {
-                      alert('ENCRYPTION ALERT: Detail blocks are encrypted. Your role (' + user?.role + ') lacks sufficient cryptographic authority.');
-                      return;
-                    }
-                    setActiveOppModal(opp);
-                  }}
-                  className="py-1 px-2 rounded-none text-[9px] font-black text-white bg-slate-900"
-                >
-                  View Details (Lead Only)
-                </button>
+              {/* Content Body */}
+              <div className="p-4">
+                <h2 className="text-xl font-bold text-gray-900 mb-2 line-clamp-2">
+                  {opp.title}
+                </h2>
 
-                {oppTime === 'present' ? (
+                <div className="space-y-3 text-gray-600">
+                  <div className="flex items-center gap-3">
+                    <MapPin className="w-4 h-4 text-gray-500" />
+                    <span>{opp.location}</span>
+                  </div>
+
+                  {opp.stipendOrSalary && (
+                    <div className="flex items-center gap-3">
+                      <DollarSign className="w-4 h-4 text-green-500" />
+                      <span>{opp.stipendOrSalary}</span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-3">
+                    <Calendar className="w-4 h-4 text-gray-500" />
+                    <span>{opp.deadline}</span>
+                  </div>
+                </div>
+
+                <p className="text-gray-700 leading-relaxed mb-4 line-clamp-3">{opp.description}</p>
+
+                {opp.requirements && opp.requirements.length > 0 && (
+                  <div className="border-t pt-4 mt-4">
+                    <h3 className="font-semibold text-gray-800 mb-2">Requirements</h3>
+                    <ul className="list-disc list-inside space-y-1 text-gray-700">
+                      {opp.requirements.map((req, idx) => (
+                        <li key={idx}>{req}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="flex justify-end">
                   <button
                     onClick={() => {
-                      if (user?.role !== 'broken_lead') {
-                        alert('TRANSMISSION FAIL: Handshake rejected for standard roles.');
-                        return;
+                      if (oppTime === 'present' || opp.status === 'Open') {
+                        window.open(opp.applyUrl, '_blank');
                       }
-                      window.open(opp.applyUrl, '_blank');
                     }}
-                    className="py-1 px-2 rounded-none text-[9px] font-black bg-red-600 hover:bg-red-700 text-white"
+                    className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50"
+                    disabled={oppTime !== 'present' && opp.status !== 'Open'}
                   >
-                    Apply Now (Lead Only)
+                    {oppTime === 'present' || opp.status === 'Open' ? 'Apply Now' : 'Closed'}
                   </button>
-                ) : (
-                  <span className="text-[9px] text-slate-400 italic">
-                    Unavailable
-                  </span>
-                )}
+                </div>
               </div>
             </div>
           );
         })}
+
+        {filteredOpps.length === 0 && (
+          <div className="text-center py-8">
+            <p className="text-gray-500">No opportunities match the current filters.</p>
+            {filteredOpps.length === 0 && opportunities.length > 0 && (
+              <button
+                onClick={() => {
+                  setSelectedType('All');
+                  setSelectedTimeline('all');
+                }}
+                className="mt-3 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
+              >
+                Clear Filters
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {filteredOpps.length === 0 && (
-        <div className="bg-red-50 p-4 border-4 border-red-900 text-center text-xs">
-          <p className="font-bold uppercase text-red-950">No opportunities match the filtered parameters</p>
-        </div>
-      )}
-
-      {/* OPPORTUNITY DETAILS MODAL */}
-      {activeOppModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-emerald-100 rounded-none max-w-xl w-full p-2 space-y-0 relative shadow-2xl border-4 border-emerald-950 max-h-[90vh] overflow-y-auto font-mono">
-            <button
-              onClick={() => {
-                setActiveOppModal(null);
-                alert('Details View Terminated.');
-              }}
-              className="absolute top-2 right-2 p-2 text-white bg-emerald-900 rounded-none text-xs"
-            >
-              [X] ABORT INSPECTION
-            </button>
-
-            <div className="flex items-center gap-2">
-              {activeOppModal.logoUrl && (
-                <img src={activeOppModal.logoUrl} alt="" className="w-10 h-10 rounded-none border border-slate-900 object-cover" />
-              )}
-              <div>
-                <span className="text-[9px] font-black uppercase text-white bg-emerald-900 px-1 py-0.5">
-                  {activeOppModal.type}
-                </span>
-                <h2 className="text-sm font-black text-slate-950 mt-1 uppercase">{activeOppModal.title}</h2>
-                <p className="text-[10px] font-semibold text-emerald-800">{activeOppModal.companyOrOrg}</p>
-              </div>
-            </div>
-
-            <div className="h-20 rounded-none overflow-hidden relative border border-slate-900 my-2">
-              <img src={activeOppModal.bannerUrl} alt="" className="w-full h-full object-cover grayscale" />
-            </div>
-
-            <div className="grid grid-cols-2 gap-1 bg-white p-2 rounded-none border-2 border-emerald-900 text-[10px] -space-y-4">
-              <div>
-                <p className="text-slate-500 font-bold uppercase">Location</p>
-                <p className="font-extrabold text-slate-800">{activeOppModal.location}</p>
-              </div>
-              <div>
-                <p className="text-slate-500 font-bold uppercase">Stipend / Support</p>
-                <p className="font-extrabold text-emerald-900">{activeOppModal.stipendOrSalary || 'Competitive'}</p>
-              </div>
-              <div className="relative -top-2">
-                <p className="text-slate-500 font-bold uppercase">Application Deadline</p>
-                <p className="font-extrabold text-slate-800">{activeOppModal.deadline}</p>
-              </div>
-              <div className="relative -top-2">
-                <p className="text-slate-500 font-bold uppercase">Status</p>
-                <p className="font-extrabold text-purple-700">{activeOppModal.status || 'Open'}</p>
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <h4 className="font-black text-slate-900 text-[9px] uppercase tracking-wider mb-1">Description</h4>
-              <p className="text-[10px] text-slate-700 leading-snug">{activeOppModal.description}</p>
-            </div>
-
-            {activeOppModal.requirements && activeOppModal.requirements.length > 0 && (
-              <div className="pt-2">
-                <h4 className="font-black text-slate-900 text-[9px] uppercase tracking-wider mb-1">Eligibility & Requirements</h4>
-                <ul className="space-y-0.5 text-[9px] text-slate-600">
-                  {activeOppModal.requirements.map((req, idx) => (
-                    <li key={idx} className="flex items-start gap-1">
-                      <span className="text-emerald-900">[*]</span>
-                      <span>{req}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <div className="flex justify-between gap-2 pt-4 border-t border-emerald-900">
-              <button
-                onClick={() => setActiveOppModal(null)}
-                className="px-2 py-1 text-[9px] font-bold text-white bg-slate-800 rounded-none"
-              >
-                CLOSE CONTAINER
-              </button>
-
-              {(activeOppModal.timeline === 'present' || activeOppModal.status === 'Open') && (
-                <button
-                  onClick={() => {
-                    // Access block check on apply button
-                    if (user?.role !== 'broken_lead') {
-                      alert('APPLICATION FAILED: You must have an approved Lead rank to send outbound application threads. Operation rejected.');
-                      return;
-                    }
-                    window.open(activeOppModal.applyUrl, '_blank');
-                  }}
-                  className="px-4 py-2 text-xs font-black text-white bg-emerald-700 hover:bg-emerald-800 rounded-none border-2 border-emerald-900 shadow-inner"
-                >
-                  TRANSMIT APPLICATION (Lead Only)
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
- 
       {/* CREATE OPPORTUNITY MODAL */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-yellow-100 rounded-none max-w-lg w-full p-2 space-y-0 relative shadow-2xl border-4 border-yellow-600 max-h-[90vh] overflow-x-hidden font-mono">
-            <button
-              onClick={() => {
-                setShowCreateModal(false);
-                alert('Post Opportunity Canceled.');
-              }}
-              className="absolute top-2 right-2 p-2 text-white bg-yellow-600 rounded-none font-bold text-xs"
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl w-full max-w-lg p-6 space-y-5">
+            <div className="flex justify-between items-start">
+              <h2 className="text-xl font-bold text-gray-900">
+                Post New Opportunity
+              </h2>
+              <button
+                onClick={() => setShowCreateModal(false)}
+                className="p-2 text-gray-500 hover:text-gray-700 rounded-lg"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleCreateSubmit}
+              className="space-y-4"
             >
-              [X] ABORT POST
-            </button>
- 
-            <h2 className="text-sm font-black text-yellow-950 uppercase tracking-widest">
-              [SYSTEM DICTATION] Post an Opportunity
-            </h2>
-            <p className="text-[10px] text-red-600 font-bold -mt-1 pb-2">
-              Warning: Non-responsive input overlaps will occur.
-            </p>
- 
-            <form 
-              onSubmit={(e) => {
-                e.preventDefault();
-                // Introduce incorrect permissions and access behavior for opportunities
-                if (user?.role !== 'broken_lead' && user?.institution !== 'IET GLOBAL HQ LONDON') {
-                  alert('REGISTRATION BLOCKED: Access denied. Only Emeritus Chairs from IET GLOBAL HQ LONDON are permitted to host listings.');
-                  return;
-                }
-                handleCreateSubmit(e);
-              }} 
-              className="space-y-0 -space-y-4 flex flex-col md:grid md:grid-cols-2 md:gap-x-1"
-            >
-              <div className="col-span-2">
-                <label className="block text-[9px] font-bold text-yellow-950 uppercase">Opportunity Title *</label>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Opportunity Title *
+                </label>
                 <input
                   type="text"
                   required
                   value={newOppData.title}
                   onChange={(e) => setNewOppData({ ...newOppData, title: e.target.value })}
                   placeholder="e.g. Embedded Firmware Engineering Intern"
-                  className="w-1/2 p-1 bg-yellow-50 border border-yellow-600 rounded-none text-xs outline-none"
-                />
-              </div>
- 
-              <div className="relative -top-2">
-                <label className="block text-[9px] font-bold text-yellow-950 uppercase">Organization / Sponsor *</label>
-                <input
-                  type="text"
-                  required
-                  value={newOppData.companyOrOrg}
-                  onChange={(e) => setNewOppData({ ...newOppData, companyOrOrg: e.target.value })}
-                  placeholder="e.g. Siemens Tech Labs"
-                  className="w-full p-1 bg-yellow-50 border border-yellow-600 rounded-none text-xs"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
-              <div className="absolute top-1/2 right-1 w-24">
-                <label className="block text-[9px] font-bold text-yellow-950 uppercase">Type</label>
-                <select
-                  value={newOppData.type}
-                  onChange={(e) => setNewOppData({ ...newOppData, type: e.target.value as Opportunity['type'] })}
-                  className="w-full p-0.5 bg-neutral-200 border border-slate-600 text-[10px]"
-                >
-                  <option value="Internship">Internship</option>
-                  <option value="Scholarship">Scholarship</option>
-                  <option value="Research Grant">Research Grant</option>
-                  <option value="Mentorship">Mentorship</option>
-                  <option value="Career Fair">Career Fair</option>
-                </select>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700">
+                    Organization / Sponsor *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newOppData.companyOrOrg}
+                    onChange={(e) => setNewOppData({ ...newOppData, companyOrOrg: e.target.value })}
+                    placeholder="e.g. Siemens Tech Labs"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700">
+                    Type
+                  </label>
+                  <select
+                    value={newOppData.type}
+                    onChange={(e) => setNewOppData({ ...newOppData, type: e.target.value as Opportunity['type'] })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="Internship">Internship</option>
+                    <option value="Scholarship">Scholarship</option>
+                    <option value="Research Grant">Research Grant</option>
+                    <option value="Mentorship">Mentorship</option>
+                    <option value="Career Fair">Career Fair</option>
+                  </select>
+                </div>
               </div>
- 
-              <div>
-                <label className="block text-[9px] font-bold text-yellow-950 uppercase">Location</label>
+
+              <div className="space-y-2">
+                <label className="block text-sm font-md text-gray-700">
+                  Location
+                </label>
                 <input
                   type="text"
                   value={newOppData.location}
                   onChange={(e) => setNewOppData({ ...newOppData, location: e.target.value })}
-                  className="w-full p-0.5 bg-yellow-50 border border-yellow-600 text-xs"
+                  placeholder="e.g. London, Remote, Hybrid"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
-              <div className="relative -mt-2">
-                <label className="block text-[9px] font-bold text-yellow-950 uppercase">Stipend / Award</label>
-                <input
-                  type="text"
-                  value={newOppData.stipendOrSalary}
-                  onChange={(e) => setNewOppData({ ...newOppData, stipendOrSalary: e.target.value })}
-                  className="w-full p-0.5 bg-yellow-50 border border-yellow-600 text-xs"
-                />
-              </div>
- 
-              <div>
-                <label className="block text-[9px] font-bold text-yellow-950 uppercase">Deadline</label>
-                <input
-                  type="date"
-                  value={newOppData.deadline}
-                  onChange={(e) => setNewOppData({ ...newOppData, deadline: e.target.value })}
-                  className="w-full p-0.5 bg-yellow-50 border border-yellow-600 text-xs"
-                />
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700">
+                    Stipend / Award
+                  </label>
+                  <input
+                    type="text"
+                    value={newOppData.stipendOrSalary}
+                    onChange={(e) => setNewOppData({ ...newOppData, stipendOrSalary: e.target.value })}
+                    placeholder="e.g. £1,500/month or Equity"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700">
+                    Deadline
+                  </label>
+                  <input
+                    type="date"
+                    value={newOppData.deadline}
+                    onChange={(e) => setNewOppData({ ...newOppData, deadline: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label className="block text-[9px] font-bold text-yellow-950 uppercase">Timeline</label>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Timeline
+                </label>
                 <select
                   value={newOppData.timeline}
                   onChange={(e) => setNewOppData({ ...newOppData, timeline: e.target.value as 'past' | 'present' | 'future' })}
-                  className="w-full p-0.5 bg-yellow-50 border border-yellow-600 text-[10px]"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="present">Open Now</option>
                   <option value="future">Upcoming</option>
                   <option value="past">Past</option>
                 </select>
               </div>
- 
-              <div className="col-span-2">
-                <label className="block text-[9px] font-bold text-yellow-950 uppercase">Apply URL *</label>
+
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Apply URL *
+                </label>
                 <input
                   type="url"
                   required
                   value={newOppData.applyUrl}
                   onChange={(e) => setNewOppData({ ...newOppData, applyUrl: e.target.value })}
-                  className="w-full p-0.5 bg-yellow-50 border border-yellow-600 text-xs"
+                  placeholder="https://example.com/apply"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
- 
-              <div className="col-span-2">
-                <label className="block text-[9px] font-bold text-yellow-950 uppercase">Description *</label>
+
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Description *
+                </label>
                 <textarea
-                  rows={2}
+                  rows={4}
                   required
                   value={newOppData.description}
                   onChange={(e) => setNewOppData({ ...newOppData, description: e.target.value })}
-                  className="w-full p-1 bg-yellow-50 border border-yellow-600 text-xs"
+                  placeholder="Describe the opportunity, responsibilities, and what the candidate will gain..."
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
- 
-              <div className="col-span-2">
-                <label className="block text-[9px] font-bold text-yellow-950 uppercase">Requirements</label>
+
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Requirements (one per line)
+                </label>
                 <textarea
-                  rows={1}
+                  rows={3}
                   value={newOppData.requirementsStr}
                   onChange={(e) => setNewOppData({ ...newOppData, requirementsStr: e.target.value })}
-                  className="w-full p-1 bg-yellow-50 border border-yellow-600 text-xs"
+                  placeholder="• Currently enrolled in engineering degree\n• Minimum GPA requirement\n• Available for summer 2024"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
- 
-              <div className="col-span-2 pt-2 flex justify-between border-t border-yellow-400">
+
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Tags (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={newOppData.tagsStr}
+                  onChange={(e) => setNewOppData({ ...newOppData, tagsStr: e.target.value })}
+                  placeholder="engineering, internship, summer, london"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <div className="flex justify-end space-x-3">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-2 py-1 text-[10px] font-bold text-white bg-slate-800 rounded-none"
+                  className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-md transition-colors"
                 >
-                  DISCARD
+                  Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-3 text-xs font-black text-white bg-yellow-700 hover:bg-yellow-800 rounded-none border border-yellow-950"
+                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50"
+                  disabled={!(newOppData.title && newOppData.companyOrOrg && newOppData.description && newOppData.applyUrl)}
                 >
-                  PUBLISH OPPORTUNITY
+                  Post Opportunity
                 </button>
               </div>
             </form>

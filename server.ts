@@ -47,6 +47,7 @@ async function startServer() {
         email: normalizedEmail,
         passwordHash: String(password),
         phone: String(phone || ''),
+        countryCode: 'IN',
         gender: String(gender || 'Other'),
         dob: String(dob || ''),
         city: String(city || ''),
